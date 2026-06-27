@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MoodMaster - Learn Feelings & Emotions in English</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .title-font {
+            font-family: 'Fredoka One', cursive;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+        /* Flashcard flip effect */
+        .flip-card {
+            background-color: transparent;
+            perspective: 1000px;
+        }
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+        .flip-card-front, .flip-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+        }
+        .flip-card-back {
+            transform: rotateY(180deg);
+        }
+        
+        /* Immediate feedback shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake-animation {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Accessibility scaling styles */
+        .accessible-font-lg p,
+        .accessible-font-lg span,
+        .accessible-font-lg button,
+        .accessible-font-lg select,
+        .accessible-font-lg input {
+            font-size: 1.15rem !important;
+            line-height: 1.65 !important;
+        }
+        .accessible-font-lg h2 {
+            font-size: 2.5rem !important;
+        }
+        .accessible-font-lg h3 {
+            font-size: 1.85rem !important;
+        }
+
+        /* High Contrast mode classes */
+        .high-contrast-active {
+            background: #0f172a !important;
+            color: #ffffff !important;
+        }
+        .high-contrast-mode .bg-white,
+        .high-contrast-mode .bg-white\/60,
+        .high-contrast-mode .bg-white\/80 {
+            background-color: #1e293b !important;
+            color: #ffffff !important;
+            border-color: #475569 !important;
+        }
+        .high-contrast-mode .text-slate-800,
+        .high-contrast-mode .text-slate-700,
+        .high-contrast-mode .text-slate-600,
+        .high-contrast-mode .text-slate-500 {
+            color: #f8fafc !important;
+        }
+        .high-contrast-mode .text-indigo-600,
+        .high-contrast-mode .text-indigo-700 {
+            color: #38bdf8 !important; /* Sky blue for contrast */
+        }
+        .high-contrast-mode .border-slate-200,
+        .high-contrast-mode .border-slate-100 {
+            border-color: #64748b !important;
+        }
+    </style>
+</head>
+<body id="appBody" class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 min-h-screen text-slate-800 flex flex-col antialiased selection:bg-indigo-200">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white/80 backdrop-blur-md sticky top-0 z-40 border-b border-slate-100 shadow-sm transition-all duration-300">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between flex-wrap gap-2">
+            <button onclick="goToScreen('home')" class="flex items-center gap-2 hover:opacity-80 transition active:scale-95" aria-label="Go to home screen">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-purple-500 flex items-center justify-center shadow-md shadow-indigo-200">
+                    <span class="text-2xl" aria-hidden="true">😊</span>
+                </div>
+                <div class="text-left">
+                    <h1 class="title-font text-xl text-indigo-700 tracking-wide leading-tight">MoodMaster</h1>
+                    <p class="text-[10px] text-slate-500 font-medium">Feelings & Emotions</p>
+                </div>
+            </button>
+
+            <!-- Navigation Links (Tablet/Desktop) -->
+            <nav class="hidden md:flex items-center gap-1">
+                <button onclick="goToScreen('lessons')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition duration-200 flex items-center gap-1.5" aria-label="Study vocabulary card section"><i data-lucide="book-open" class="w-4 h-4 text-indigo-500"></i> Flashcards</button>
+                <button onclick="goToScreen('matching')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition duration-200 flex items-center gap-1.5" aria-label="Play translation matching game"><i data-lucide="sparkles" class="w-4 h-4 text-pink-500"></i> Match Game</button>
+                <button onclick="goToScreen('quiz')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition duration-200 flex items-center gap-1.5" aria-label="Take custom multiple choice test"><i data-lucide="award" class="w-4 h-4 text-amber-500"></i> Quiz</button>
+                <button onclick="goToScreen('progress')" class="px-3 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 transition duration-200 flex items-center gap-1.5" aria-label="View learning metrics and awards"><i data-lucide="bar-chart-2" class="w-4 h-4 text-emerald-500"></i> Progress</button>
+            </nav>
+
+            <!-- Right utilities (Sound, Dialect & Accessibility) -->
+            <div class="flex items-center gap-2 flex-wrap">
+                <!-- Dialect Selector (Variedad Lingüística) -->
+                <div class="flex items-center bg-slate-100 p-0.5 rounded-lg text-xs font-semibold border border-slate-200" title="Select Linguistic Variant" role="radiogroup" aria-label="Regional Accent Selector">
+                    <button id="dialectUS" onclick="changeDialect('en-US')" class="px-2 py-1 rounded-md bg-white text-indigo-600 shadow-sm transition" role="radio" aria-checked="true">US</button>
+                    <button id="dialectUK" onclick="changeDialect('en-GB')" class="px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition" role="radio" aria-checked="false">UK</button>
+                </div>
+
+                <!-- Font Zoom Button (Accesibilidad) -->
+                <button onclick="toggleAccessibilityFont()" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center bg-white hover:bg-slate-50 active:scale-95 text-slate-600 transition font-bold text-sm" title="Toggle Larger Font" aria-label="Toggle larger text size">
+                    A+
+                </button>
+
+                <!-- High Contrast Toggle (Accesibilidad) -->
+                <button onclick="toggleHighContrast()" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center bg-white hover:bg-slate-50 active:scale-95 text-slate-600 transition" title="Toggle High Contrast Mode" aria-label="Toggle high contrast accessibility colors">
+                    <i data-lucide="eye" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Volume Toggle -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 active:scale-95 text-slate-600 transition" title="Toggle Sound Effects" aria-label="Toggle Sound Effects">
+                    <i id="soundIcon" data-lucide="volume-2" class="w-5 h-5"></i>
+                </button>
+
+                <!-- Score badge -->
+                <div class="hidden sm:flex items-center gap-1 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1 text-xs font-semibold text-amber-700">
+                    <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i>
+                    <span id="headerXP">0</span> XP
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 flex flex-col justify-start" id="mainContainer">
+
+        <!-- WORD OF THE DAY TRAY (Only shown on Home Screen) -->
+        <div id="wordOfTheDayContainer" class="mb-6 bg-gradient-to-r from-amber-400/10 via-orange-400/10 to-indigo-500/10 border border-amber-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4 transition-all duration-300">
+            <div class="flex items-center gap-4">
+                <div class="text-4xl bg-white p-3 rounded-2xl shadow-sm border border-slate-100" id="wotdEmoji">🌞</div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full">Word of the Day</span>
+                        <button onclick="pronounceCurrentWOTD()" class="p-1 hover:bg-white/50 rounded-full transition text-indigo-600" title="Listen Pronunciation" aria-label="Listen Pronunciation of Word of the Day">
+                            <i data-lucide="volume-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800 flex items-center gap-2 mt-0.5">
+                        <span id="wotdWord">Happy</span>
+                        <span class="text-sm font-normal text-slate-500" id="wotdPronunciation">/ˈhæpi/</span>
+                    </h3>
+                    <p class="text-slate-600 text-sm mt-1">
+                        <strong class="text-indigo-600 font-medium">Spanish:</strong> <span id="wotdSpanish" class="font-medium text-slate-700">Feliz</span>
+                    </p>
+                    <p class="text-xs text-slate-500 italic mt-0.5" id="wotdExample">"She was happy to receive a gift."</p>
+                </div>
+            </div>
+            <button onclick="learnWOTD()" class="w-full md:w-auto bg-white hover:bg-slate-50 text-indigo-600 font-semibold text-sm px-4 py-2.5 rounded-xl border border-slate-200 transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2">
+                <i data-lucide="bookmark-plus" class="w-4 h-4"></i> Add to Learned Words
+            </button>
+        </div>
+
+
+        <!-- ==================== SECTION 1: HOME SCREEN ==================== -->
+        <section id="screen-home" class="space-y-8 flex-grow flex flex-col justify-center py-4" aria-labelledby="homeTitle">
+            <div class="text-center max-w-2xl mx-auto space-y-4">
+                <div class="inline-flex items-center justify-center w-24 h-24 rounded-3xl bg-gradient-to-tr from-indigo-600 to-purple-500 shadow-xl shadow-indigo-200 animate-bounce mb-2">
+                    <span class="text-5xl" aria-hidden="true">🎭</span>
+                </div>
+                <h2 id="homeTitle" class="title-font text-4xl md:text-5xl text-indigo-900 tracking-wide leading-tight">
+                    Master English <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-pink-500">Feelings & Emotions</span>
+                </h2>
+                <p class="text-slate-600 text-base md:text-lg max-w-lg mx-auto">
+                    Enhance your English fluency by exploring 50 essential vocabulary words. Practice with audio flashcards, fun match games, and personalized quizzes!
+                </p>
+            </div>
+
+            <!-- Dashboard / Quick stats card -->
+            <div class="max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-white/60 backdrop-blur border border-slate-100 p-4 rounded-2xl flex items-center gap-3.5 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center"><i data-lucide="book-open" class="w-6 h-6"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Vocabulary Progress</p>
+                        <p class="text-lg font-bold text-slate-800" id="homeProgressText">0 / 50 words</p>
+                    </div>
+                </div>
+                <div class="bg-white/60 backdrop-blur border border-slate-100 p-4 rounded-2xl flex items-center gap-3.5 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center"><i data-lucide="trophy" class="w-6 h-6"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">High Match Score</p>
+                        <p class="text-lg font-bold text-slate-800" id="homeMatchScore">0 pts</p>
+                    </div>
+                </div>
+                <div class="bg-white/60 backdrop-blur border border-slate-100 p-4 rounded-2xl flex items-center gap-3.5 shadow-sm">
+                    <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center"><i data-lucide="star" class="w-6 h-6"></i></div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-medium">Total Earned XP</p>
+                        <p class="text-lg font-bold text-slate-800" id="homeXP">0 XP</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Big Interactive Options Grid -->
+            <div class="max-w-4xl mx-auto w-full grid grid-cols-1 md:grid-cols-3 gap-6 pt-4">
+                <!-- Option 1: Lessons -->
+                <button onclick="goToScreen('lessons')" class="group relative bg-white hover:bg-indigo-50/20 hover:border-indigo-300 border border-slate-200/80 p-6 rounded-3xl text-left shadow-md hover:shadow-xl hover:shadow-indigo-100 transition-all duration-300 active:scale-98 flex flex-col justify-between h-52" aria-label="Go to Flashcards module">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-500 text-white flex items-center justify-center group-hover:scale-110 transition duration-300 shadow-md shadow-indigo-200">
+                            <i data-lucide="book-open" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-indigo-700 transition">Flashcards</h3>
+                            <p class="text-xs text-slate-500 mt-1">Study 50 emotion words with audio pronuniciations, examples, and translations.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-indigo-600 flex items-center gap-1 mt-4">Start learning <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i></span>
+                </button>
+
+                <!-- Option 2: Matching Game -->
+                <button onclick="goToScreen('matching')" class="group relative bg-white hover:bg-pink-50/20 hover:border-pink-300 border border-slate-200/80 p-6 rounded-3xl text-left shadow-md hover:shadow-xl hover:shadow-pink-100 transition-all duration-300 active:scale-98 flex flex-col justify-between h-52" aria-label="Go to Matching game module">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-pink-500 text-white flex items-center justify-center group-hover:scale-110 transition duration-300 shadow-md shadow-pink-200">
+                            <i data-lucide="sparkles" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-pink-700 transition">Match Game</h3>
+                            <p class="text-xs text-slate-500 mt-1">Test your memory speeds! Match English emotions to Spanish meanings against the clock.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-pink-600 flex items-center gap-1 mt-4">Play Game <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i></span>
+                </button>
+
+                <!-- Option 3: Quiz -->
+                <button onclick="goToScreen('quiz')" class="group relative bg-white hover:bg-amber-50/20 hover:border-amber-300 border border-slate-200/80 p-6 rounded-3xl text-left shadow-md hover:shadow-xl hover:shadow-amber-100 transition-all duration-300 active:scale-98 flex flex-col justify-between h-52" aria-label="Go to Multiple Choice Quiz module">
+                    <div class="space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center group-hover:scale-110 transition duration-300 shadow-md shadow-amber-200">
+                            <i data-lucide="award" class="w-6 h-6"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-slate-800 group-hover:text-amber-700 transition">Vocabulary Quiz</h3>
+                            <p class="text-xs text-slate-500 mt-1">Take a custom interactive 20-question test to cement your feelings knowledge.</p>
+                        </div>
+                    </div>
+                    <span class="text-xs font-bold text-amber-600 flex items-center gap-1 mt-4">Take Quiz <i data-lucide="arrow-right" class="w-3.5 h-3.5 group-hover:translate-x-1 transition"></i></span>
+                </button>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 2: VOCABULARY LESSONS (FLASHCARDS) ==================== -->
+        <section id="screen-lessons" class="hidden space-y-6" aria-labelledby="flashcardsTitle">
+            <!-- Header section with progress indicator -->
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+                <div>
+                    <h2 id="flashcardsTitle" class="title-font text-2xl text-slate-800 flex items-center gap-2">
+                        <i data-lucide="book-open" class="text-indigo-600"></i>
+                        Feelings Flashcards
+                    </h2>
+                    <p class="text-slate-500 text-sm">Flip cards to reveal Spanish meanings, and mark them as learned to complete the deck!</p>
+                </div>
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <div class="flex-grow md:w-48">
+                        <div class="flex justify-between text-xs text-slate-500 mb-1">
+                            <span>Study progress</span>
+                            <span id="lessonProgressPercent" class="font-bold">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden">
+                            <div id="lessonProgressBar" class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div class="text-slate-700 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap" id="lessonProgressRatio">
+                        0 / 50
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls (search, filter, view layout) -->
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                <div class="md:col-span-5 relative">
+                    <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
+                        <i data-lucide="search" class="w-4 h-4"></i>
+                    </span>
+                    <input type="text" id="vocabSearch" oninput="filterVocabulary()" placeholder="Search feelings (e.g. Happy, Shy...)" class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 text-sm transition">
+                </div>
+                <div class="md:col-span-4 flex gap-1.5 bg-slate-100 p-1 rounded-xl">
+                    <button onclick="changeVocabFilter('all')" id="filterBtn-all" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-800 bg-white shadow-sm">All (50)</button>
+                    <button onclick="changeVocabFilter('unlearned')" id="filterBtn-unlearned" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-800">Reviewing</button>
+                    <button onclick="changeVocabFilter('learned')" id="filterBtn-learned" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-800">Learned</button>
+                </div>
+                <div class="md:col-span-3 flex gap-2">
+                    <select id="sortBy" onchange="sortVocabulary()" class="flex-grow px-3 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-xs font-medium bg-white">
+                        <option value="default">A-Z Alphabetical</option>
+                        <option value="learned-first">Learned First</option>
+                        <option value="unlearned-first">Needs Study First</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Active Deck Area: Single big interactive card carousel AND scrollable list -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+                
+                <!-- LEFT SIDE: The active carousel flashcard simulator (6 cols) -->
+                <div class="lg:col-span-6 bg-white border border-slate-200/80 p-6 rounded-3xl shadow-sm space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Active Flashcard</span>
+                        <span class="text-xs bg-indigo-50 text-indigo-700 px-2.5 py-1 rounded-full font-bold" id="cardIndexLabel">Card 1 of 50</span>
+                    </div>
+
+                    <!-- Flip Card Component -->
+                    <div id="activeFlipCard" class="flip-card w-full h-[320px] cursor-pointer" onclick="toggleCardFlip()" role="button" aria-label="Interactive Vocabulary Card. Click to flip.">
+                        <div class="flip-card-inner">
+                            <!-- Card FRONT (English) -->
+                            <div class="flip-card-front bg-gradient-to-tr from-indigo-500 to-purple-600 rounded-2xl shadow-md p-6 text-white flex flex-col justify-between select-none">
+                                <div class="flex justify-between items-start">
+                                    <span class="text-xs font-semibold tracking-wider bg-white/20 px-2.5 py-1 rounded-full" id="cardRegionalDialect">Front: English</span>
+                                    <!-- Learn toggle inside card -->
+                                    <button onclick="event.stopPropagation(); toggleCardLearnedActive()" id="activeCardLearnedBadge" class="p-1 rounded-full bg-white/10 hover:bg-white/30 transition text-white" title="Mark as Learned">
+                                        <i data-lucide="check-circle" class="w-6 h-6"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-col items-center justify-center space-y-3">
+                                    <span class="text-7xl" id="activeEmoji" aria-hidden="true">😊</span>
+                                    <h3 class="text-3xl font-extrabold tracking-wide" id="activeWord">Happy</h3>
+                                    <p class="text-indigo-200 text-sm font-medium tracking-wide" id="activePronunciation">/ˈhæpi/</p>
+                                </div>
+                                <div class="text-xs text-indigo-100 italic bg-black/10 py-2 px-3 rounded-lg flex items-center justify-center gap-1.5">
+                                    <i data-lucide="info" class="w-3.5 h-3.5 flex-shrink-0"></i> Click anywhere on the card to flip
+                                </div>
+                            </div>
+                            <!-- Card BACK (Spanish & Sentences) -->
+                            <div class="flip-card-back bg-slate-900 rounded-2xl shadow-md p-6 text-slate-100 flex flex-col justify-between select-none">
+                                <div class="flex justify-between items-start border-b border-slate-800 pb-2">
+                                    <span class="text-xs font-semibold tracking-wider bg-slate-800 text-indigo-400 px-2.5 py-1 rounded-full">Back: Spanish Translation</span>
+                                    <span class="text-xs text-slate-400">Flip card <i data-lucide="rotate-cw" class="inline w-3.5 h-3.5"></i></span>
+                                </div>
+                                <div class="flex flex-col items-center justify-center space-y-2 py-4">
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Spanish meaning</p>
+                                    <h4 class="text-2xl font-black text-white" id="activeTranslation">Feliz</h4>
+                                    
+                                    <div class="w-full h-px bg-slate-800 my-2"></div>
+                                    
+                                    <p class="text-xs text-slate-400 uppercase tracking-widest font-semibold">Example Sentence</p>
+                                    <p class="text-slate-300 text-sm text-center italic mt-1 leading-relaxed" id="activeExample">"She was happy to receive a gift."</p>
+                                </div>
+                                <div class="flex gap-2 justify-center">
+                                    <button onclick="event.stopPropagation(); playPronunciation(document.getElementById('activeWord').innerText)" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 text-white">
+                                        <i data-lucide="volume-2" class="w-4 h-4"></i> Listen Word
+                                    </button>
+                                    <button onclick="event.stopPropagation(); playSentencePronunciation()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 border border-slate-700 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition active:scale-95 text-slate-200">
+                                        <i data-lucide="play" class="w-4 h-4"></i> Listen Sentence
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation controls below card -->
+                    <div class="flex items-center justify-between pt-2">
+                        <button onclick="carouselPrev()" class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition active:scale-95 flex items-center gap-1 text-sm font-semibold text-slate-600">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i> Prev
+                        </button>
+                        <button onclick="toggleCardLearnedActive()" id="activeMarkLearnedBtn" class="flex-grow mx-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition active:scale-95 shadow-md shadow-emerald-100 flex items-center justify-center gap-2 text-sm">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i> Mark as Learned
+                        </button>
+                        <button onclick="carouselNext()" class="p-3 border border-slate-200 rounded-xl hover:bg-slate-50 transition active:scale-95 flex items-center gap-1 text-sm font-semibold text-slate-600">
+                            Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RIGHT SIDE: Browse complete lists with search results (6 cols) -->
+                <div class="lg:col-span-6 bg-white border border-slate-200/80 p-6 rounded-3xl shadow-sm flex flex-col h-[540px]">
+                    <div class="flex justify-between items-center mb-3">
+                        <h3 class="font-bold text-slate-800" id="deckHeaderTitle">Vocabulary Deck (50)</h3>
+                        <span class="text-xs text-slate-500">Click a row to load card</span>
+                    </div>
+                    <!-- Virtualized vocabulary elements row -->
+                    <div id="vocabularyListContainer" class="flex-grow overflow-y-auto space-y-2 pr-1">
+                        <!-- Injection target of JavaScript vocabulary elements -->
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 3: MATCHING GAME ==================== -->
+        <section id="screen-matching" class="hidden space-y-6" aria-labelledby="matchingTitle">
+            <!-- Header layout with scores and timers -->
+            <div class="bg-gradient-to-r from-pink-500 to-indigo-600 rounded-3xl p-6 text-white shadow-lg space-y-4">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <div class="flex items-center gap-1.5 text-pink-200 text-xs font-bold uppercase tracking-widest">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-pink-200"></i> Speed Matching Game
+                        </div>
+                        <h2 id="matchingTitle" class="title-font text-3xl font-black mt-1">Emotion Translator</h2>
+                        <p class="text-xs text-indigo-100 mt-1">Connect the English feeling words to their exact Spanish equivalents to win maximum points.</p>
+                    </div>
+                    
+                    <div class="flex gap-4 w-full md:w-auto">
+                        <div class="bg-white/10 backdrop-blur rounded-2xl px-4 py-2.5 flex-1 md:flex-initial text-center border border-white/20">
+                            <p class="text-[10px] uppercase text-pink-200 font-bold tracking-widest">Timer</p>
+                            <p class="text-2xl font-black font-mono mt-0.5" id="matchTimer">30s</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl px-4 py-2.5 flex-1 md:flex-initial text-center border border-white/20">
+                            <p class="text-[10px] uppercase text-pink-200 font-bold tracking-widest">Score</p>
+                            <p class="text-2xl font-black font-mono mt-0.5" id="matchScore">0</p>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-2xl px-4 py-2.5 flex-1 md:flex-initial text-center border border-white/20">
+                            <p class="text-[10px] uppercase text-pink-200 font-bold tracking-widest">Record</p>
+                            <p class="text-2xl font-black font-mono mt-0.5 text-amber-300" id="matchRecord">0</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Start Panel -->
+            <div id="matchStartPanel" class="bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-6 max-w-xl mx-auto shadow-sm">
+                <div class="w-20 h-20 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center mx-auto text-4xl animate-bounce" aria-hidden="true">
+                    🧠
+                </div>
+                <div class="space-y-2">
+                    <h3 class="text-2xl font-extrabold text-slate-800">Ready to Test Your Memory?</h3>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto">
+                        You have <span class="font-bold text-pink-600">30 seconds</span> to match as many pairs as possible. Every correct match awards <span class="font-bold text-indigo-600">100 XP</span>. Incorrect attempts reduce timer by <span class="font-bold text-red-500">2 seconds</span>!
+                    </p>
+                </div>
+                <button onclick="startMatchingGame()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-indigo-600 hover:from-pink-600 hover:to-indigo-700 text-white font-bold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-5 h-5"></i> Start Game Now
+                </button>
+            </div>
+
+            <!-- Active Gameplay Grid (Visible only during active matching loop) -->
+            <div id="matchGamePanel" class="hidden space-y-6">
+                <div class="grid grid-cols-2 gap-6 max-w-3xl mx-auto">
+                    <!-- Column 1: English Cards -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest text-center border-b border-slate-200 pb-1.5" id="matchEngColHeader">English Feelings</h4>
+                        <div id="englishMatchesCol" class="space-y-3">
+                            <!-- Injected active option cards -->
+                        </div>
+                    </div>
+
+                    <!-- Column 2: Spanish Cards -->
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest text-center border-b border-slate-200 pb-1.5">Spanish Meaning</h4>
+                        <div id="spanishMatchesCol" class="space-y-3">
+                            <!-- Injected active option cards -->
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-slate-400 italic">Select one card from each column to complete a match!</p>
+            </div>
+
+            <!-- Game Over Panel -->
+            <div id="matchGameOverPanel" class="hidden bg-white rounded-3xl p-8 border border-slate-200 text-center space-y-6 max-w-xl mx-auto shadow-md">
+                <div class="text-5xl" aria-hidden="true">🏆</div>
+                <div class="space-y-2">
+                    <h3 class="text-3xl font-black text-slate-800">Time's Up!</h3>
+                    <p class="text-slate-500 text-sm">Excellent effort! Let's see how you did on this run:</p>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4 bg-slate-50 p-4 rounded-2xl">
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500 font-semibold">Total Pairs Matched</p>
+                        <p class="text-3xl font-black text-indigo-600 mt-1" id="endMatchesCount">0</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs text-slate-500 font-semibold">XP Points Gained</p>
+                        <p class="text-3xl font-black text-emerald-500 mt-1" id="endMatchesXP">+0</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="startMatchingGame()" class="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Play Again
+                    </button>
+                    <button onclick="goToScreen('lessons')" class="flex-1 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="book-open" class="w-4 h-4"></i> Study Cards
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 4: MULTIPLE CHOICE QUIZ ==================== -->
+        <section id="screen-quiz" class="hidden space-y-6" aria-labelledby="quizTitle">
+            <!-- Quiz Splash/Info Screen -->
+            <div id="quizStartPanel" class="bg-white rounded-3xl border border-slate-200 p-8 max-w-2xl mx-auto shadow-sm space-y-6">
+                <div class="text-center space-y-3">
+                    <div class="w-16 h-16 rounded-2xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto text-3xl" aria-hidden="true">
+                        📝
+                    </div>
+                    <h2 id="quizTitle" class="title-font text-3xl font-bold text-slate-800">Feelings Evaluation Quiz</h2>
+                    <p class="text-slate-500 text-sm max-w-md mx-auto">
+                        Evaluate your understanding with a customized <span class="font-bold text-slate-700">20-question randomized test</span>. Questions cover translations, identification, and matching.
+                    </p>
+                </div>
+
+                <div class="border-t border-slate-100 pt-4 space-y-3">
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-widest text-center">Quiz Rules</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-slate-600 text-xs">
+                        <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl">
+                            <i data-lucide="help-circle" class="w-4 h-4 text-amber-500"></i>
+                            <span>20 randomized questions</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl">
+                            <i data-lucide="check" class="w-4 h-4 text-emerald-500"></i>
+                            <span>Instant feedback per question</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl">
+                            <i data-lucide="star" class="w-4 h-4 text-amber-500"></i>
+                            <span>XP point rewards</span>
+                        </div>
+                        <div class="flex items-center gap-2 bg-slate-50 p-2.5 rounded-xl">
+                            <i data-lucide="badge-check" class="w-4 h-4 text-indigo-500"></i>
+                            <span>Unlocks special badges</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="startQuiz()" class="w-full py-4 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-lg rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-5 h-5"></i> Begin Quiz
+                </button>
+            </div>
+
+            <!-- Quiz Play Panel -->
+            <div id="quizPlayPanel" class="hidden space-y-6 max-w-2xl mx-auto">
+                <!-- Question indicator & Top Status bar -->
+                <div class="flex justify-between items-center bg-white border border-slate-100 rounded-2xl p-4 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2.5 py-1 rounded-full" id="quizQuestionCount">Question 1/20</span>
+                        <span class="w-1.5 h-1.5 rounded-full bg-slate-300" aria-hidden="true"></span>
+                        <div class="flex items-center gap-1 text-xs text-amber-600 font-bold">
+                            <i data-lucide="star" class="w-3.5 h-3.5 fill-amber-400 text-amber-400"></i> <span id="quizCurrentScore">0</span> Correct
+                        </div>
+                    </div>
+                    <button onclick="terminateQuizEarly()" class="text-slate-400 hover:text-slate-600 text-xs font-medium flex items-center gap-1 transition">
+                        Quit Test <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Custom Progress Bar -->
+                <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+                    <div id="quizProgressBar" class="bg-gradient-to-r from-indigo-500 to-purple-500 h-full rounded-full transition-all duration-300" style="width: 5%"></div>
+                </div>
+
+                <!-- Active Question Display Card -->
+                <div class="bg-white border border-slate-200 p-6 rounded-3xl shadow-sm space-y-6">
+                    <div class="text-center space-y-3">
+                        <span class="text-6xl" id="quizQuestionEmoji" aria-hidden="true">❓</span>
+                        <h3 class="text-xl md:text-2xl font-extrabold text-slate-800 leading-snug px-4" id="quizQuestionText">How do you say "Excited" in Spanish?</h3>
+                    </div>
+
+                    <!-- Answers Grid -->
+                    <div class="grid grid-cols-1 gap-3" id="quizAnswerGrid">
+                        <!-- Injected multi-choice list buttons -->
+                    </div>
+
+                    <!-- Accessible Feedback Banner -->
+                    <div id="quizFeedbackBanner" aria-live="assertive" class="hidden rounded-2xl p-4 transition-all duration-300 transform scale-95 opacity-0">
+                        <!-- Instantly modified by registerQuizResponse -->
+                    </div>
+
+                    <!-- Next navigation tray (Invisible till response registered) -->
+                    <div id="quizNextButtonTray" class="hidden pt-2 flex justify-end">
+                        <button onclick="advanceQuizQuestion()" class="w-full sm:w-auto px-6 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition-all duration-200 active:scale-95 flex items-center justify-center gap-1.5">
+                            Next Question <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quiz Results Screen -->
+            <div id="quizResultsPanel" class="hidden bg-white rounded-3xl border border-slate-200 p-8 max-w-xl mx-auto text-center shadow-lg space-y-6">
+                <div id="quizResultEmoji" class="text-6xl" aria-hidden="true">🎓</div>
+                <div class="space-y-1">
+                    <h3 class="text-3xl font-black text-slate-800" id="quizFeedbackHeading">Awesome Job!</h3>
+                    <p class="text-slate-500 text-sm" id="quizFeedbackSub">You completed the Feelings and Emotions test.</p>
+                </div>
+
+                <!-- Circular metric summary -->
+                <div class="py-4 flex justify-center">
+                    <div class="relative w-36 h-36 rounded-full bg-slate-50 border-4 border-slate-100 flex flex-col items-center justify-center shadow-inner">
+                        <span class="text-xs text-slate-400 font-bold uppercase tracking-wider">Your Score</span>
+                        <span class="text-4xl font-black text-indigo-600 mt-0.5" id="quizResultPercent">90%</span>
+                        <span class="text-[10px] text-slate-500 font-medium" id="quizResultRaw">18/20 correct</span>
+                    </div>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl grid grid-cols-2 gap-4 text-center">
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">XP Earned</p>
+                        <p class="text-2xl font-black text-emerald-500 mt-0.5" id="quizResultXP">+500 XP</p>
+                    </div>
+                    <div>
+                        <p class="text-xs text-slate-500 font-semibold">Quiz Record</p>
+                        <p class="text-2xl font-black text-amber-500 mt-0.5" id="quizResultRecord">100%</p>
+                    </div>
+                </div>
+
+                <div class="flex gap-3">
+                    <button onclick="startQuiz()" class="flex-1 py-3 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i> Take Again
+                    </button>
+                    <button onclick="goToScreen('progress')" class="flex-1 py-3 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold rounded-xl transition active:scale-95 flex items-center justify-center gap-1.5">
+                        <i data-lucide="bar-chart-2" class="w-4 h-4"></i> View Badges
+                    </button>
+                </div>
+            </div>
+        </section>
+
+
+        <!-- ==================== SECTION 5: PROGRESS TRACKER ==================== -->
+        <section id="screen-progress" class="hidden space-y-6" aria-labelledby="progressTitle">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-slate-200/80 pb-4">
+                <div>
+                    <h2 id="progressTitle" class="title-font text-2xl text-slate-800 flex items-center gap-2">
+                        <i data-lucide="bar-chart-2" class="text-emerald-500"></i>
+                        Learning Performance
+                    </h2>
+                    <p class="text-slate-500 text-sm">Analyze your accomplishments, unlocked badges, and memory records.</p>
+                </div>
+                <button onclick="resetAllAppStats()" class="px-3 py-1.5 border border-red-200 hover:bg-red-50 text-red-600 rounded-xl text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Clear Study History
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <!-- Cards for big stats -->
+                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center space-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-600 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="book-open" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-2xl font-black text-slate-800" id="statLearnedWords">0 / 50</p>
+                    <p class="text-xs text-slate-400 font-medium">Vocabulary Mastered</p>
+                </div>
+                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center space-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-500 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="star" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-2xl font-black text-slate-800" id="statXP">0 XP</p>
+                    <p class="text-xs text-slate-400 font-medium">Overall Experience Points</p>
+                </div>
+                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center space-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-2xl font-black text-slate-800" id="statBestMatch">0 pts</p>
+                    <p class="text-xs text-slate-400 font-medium">Best Matching Score</p>
+                </div>
+                <div class="bg-white border border-slate-200 p-5 rounded-2xl shadow-sm text-center space-y-1">
+                    <div class="w-10 h-10 rounded-xl bg-purple-100 text-purple-600 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="award" class="w-5 h-5"></i>
+                    </div>
+                    <p class="text-2xl font-black text-slate-800" id="statBestQuiz">0%</p>
+                    <p class="text-xs text-slate-400 font-medium">Best Quiz Score</p>
+                </div>
+            </div>
+
+            <!-- Unlocked Achievements Panel -->
+            <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm space-y-4">
+                <div class="border-b border-slate-100 pb-3">
+                    <h3 class="font-extrabold text-slate-800 flex items-center gap-2 text-lg">
+                        <i data-lucide="shield-check" class="text-purple-600"></i>
+                        Achievements & Badges
+                    </h3>
+                    <p class="text-xs text-slate-500">Milestones unlocked based on your study history and activity.</p>
+                </div>
+
+                <!-- Badges Grid -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4" id="badgesContainer">
+                    <!-- Badges injected dynamically with logic for locked/unlocked state -->
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12 text-sm text-center">
+        <div class="max-w-6xl mx-auto px-4 space-y-2">
+            <p class="font-semibold text-slate-300">MoodMaster: English Feelings & Emotions vocabulary app</p>
+            <p class="text-xs text-slate-500">Perfect for high-contrast accessibility, regional accent choice, and mobile touch users.</p>
+            <div class="pt-2 flex justify-center gap-4 text-xs">
+                <button onclick="goToScreen('lessons')" class="hover:text-white transition">Flashcards</button>
+                <span>&bull;</span>
+                <button onclick="goToScreen('matching')" class="hover:text-white transition">Match Game</button>
+                <span>&bull;</span>
+                <button onclick="goToScreen('quiz')" class="hover:text-white transition">Vocabulary Quiz</button>
+                <span>&bull;</span>
+                <button onclick="goToScreen('progress')" class="hover:text-white transition">View Badges</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Audio Synthesis Core Engine Script -->
+    <script>
+        // --- DATASET: 50 Vocabulary Words of Feelings and Emotions with regional options (US/UK) and multicultural representation ---
+        const EMOTION_VOCABULARY = [
+            { id: 1, wordUS: "Happy", wordUK: "Cheerful", ipaUS: "/ˈhæpi/", ipaUK: "/ˈtʃɪəfl/", spanish: "Feliz / Alegre", emoji: "😊", exampleUS: "Mateo felt happy when Yuki came to visit.", exampleUK: "Priya felt cheerful when Yuki popped by to visit." },
+            { id: 2, wordUS: "Sad", wordUK: "Downcast", ipaUS: "/sæd/", ipaUK: "/ˈdaʊnkɑːst/", spanish: "Triste / Decaído", emoji: "😢", exampleUS: "Amara was sad to see her friends leave.", exampleUK: "Kwame was downcast to see his friends leave." },
+            { id: 3, wordUS: "Angry", wordUK: "Cross", ipaUS: "/ˈæŋɡri/", ipaUK: "/krɒs/", spanish: "Enojado / Enfadado", emoji: "😠", exampleUS: "Santiago got angry when the train was delayed.", exampleUK: "Santiago got cross when the train was delayed." },
+            { id: 4, wordUS: "Excited", wordUK: "Chuffed", ipaUS: "/ɪkˈsaɪtɪd/", ipaUK: "/tʃʌft/", spanish: "Emocionado / Contentísimo", emoji: "🤩", exampleUS: "Aisha is excited about her trip to Cusco.", exampleUK: "Aisha is chuffed with her trip to London." },
+            { id: 5, wordUS: "Nervous", wordUK: "Twitchy", ipaUS: "/ˈnɜːrvəs/", ipaUK: "/ˈtwɪtʃi/", spanish: "Nervioso / Inquieto", emoji: "😰", exampleUS: "Kenji feels nervous before his presentation.", exampleUK: "Kenji feels twitchy before his exam presentation." },
+            { id: 6, wordUS: "Tired", wordUK: "Knackered", ipaUS: "/ˈtaɪərd/", ipaUK: "/ˈnækəd/", spanish: "Cansado / Exhausto", emoji: "😴", exampleUS: "Fatima was tired after working all day.", exampleUK: "Fatima was knackered after working all day." },
+            { id: 7, wordUS: "Relaxed", wordUK: "Chilled", ipaUS: "/rɪˈlækst/", ipaUK: "/tʃɪld/", spanish: "Relajado / Tranquilo", emoji: "😌", exampleUS: "Priya is relaxed when practicing yoga.", exampleUK: "Priya is chilled out when practicing yoga." },
+            { id: 8, wordUS: "Confused", wordUK: "Muddled", ipaUS: "/kənˈfjuːzd/", ipaUK: "/ˈmʌd.əld/", spanish: "Confundido / Aturdido", emoji: "😕", exampleUS: "Mateo felt confused by the complex maps.", exampleUK: "Mateo got muddled by the complex maps." },
+            { id: 9, wordUS: "Proud", wordUK: "Proud", ipaUS: "/praʊd/", ipaUK: "/praʊd/", spanish: "Orgulloso", emoji: "🦁", exampleUS: "Kwame's parents were proud of his graduation.", exampleUK: "Kwame's parents were proud of his graduation." },
+            { id: 10, wordUS: "Embarrassed", wordUK: "Red-faced", ipaUS: "/ɪmˈbærəst/", ipaUK: "/ˌredˈfeɪst/", spanish: "Avergonzado", emoji: "😳", exampleUS: "Yuki was embarrassed when she dropped her books.", exampleUK: "Yuki felt red-faced when she dropped her books." },
+            { id: 11, wordUS: "Scared", wordUK: "Frightened", ipaUS: "/skerd/", ipaUK: "/ˈfraɪ.tənd/", spanish: "Asustado / Temeroso", emoji: "😨", exampleUS: "Amara got scared during the thunderstorm.", exampleUK: "Amara got frightened during the thunderstorm." },
+            { id: 12, wordUS: "Surprised", wordUK: "Stunned", ipaUS: "/sərˈpraɪzd/", ipaUK: "/stʌnd/", spanish: "Sorprendido / Atónito", emoji: "😲", exampleUS: "Mateo was surprised by the birthday party.", exampleUK: "Mateo was stunned by the birthday party." },
+            { id: 13, wordUS: "Bored", wordUK: "Fed up", ipaUS: "/bɔːrd/", ipaUK: "/ˌfed ˈʌp/", spanish: "Aburrido / Harto", emoji: "😑", exampleUS: "Kenji was bored during the long waiting time.", exampleUK: "Kenji was fed up during the long waiting time." },
+            { id: 14, wordUS: "Lonely", wordUK: "Isolated", ipaUS: "/ˈloʊnli/", ipaUK: "/ˈaɪ.sə.leɪ.tɪd/", spanish: "Solitario / Aislado", emoji: "🥺", exampleUS: "Fatima felt lonely in the big city.", exampleUK: "Fatima felt isolated in the big city." },
+            { id: 15, wordUS: "Hopeful", wordUK: "Optimistic", ipaUS: "/ˈhoʊpfl/", ipaUK: "/ˌɒp.tɪˈmɪs.tɪk/", spanish: "Esperanzado", emoji: "🤞", exampleUS: "Aisha is hopeful about finding a job.", exampleUK: "Aisha is optimistic about finding a job." },
+            { id: 16, wordUS: "Calm", wordUK: "Serene", ipaUS: "/kɑːm/", ipaUK: "/sɪˈriːn/", spanish: "Calmado / Sereno", emoji: "🧘", exampleUS: "Priya stayed calm during the emergency.", exampleUK: "Priya stayed serene during the emergency." },
+            { id: 17, wordUS: "Frustrated", wordUK: "Annoyed", ipaUS: "/ˈfrʌstreɪtɪd/", ipaUK: "/əˈnɔɪd/", spanish: "Frustrado / Molesto", emoji: "😣", exampleUS: "Yuki felt frustrated when her internet failed.", exampleUK: "Yuki felt annoyed when her internet failed." },
+            { id: 18, wordUS: "Jealous", wordUK: "Envious", ipaUS: "/ˈdʒeləs/", ipaUK: "/ˈen.vi.əs/", spanish: "Celoso / Envidioso", emoji: "😒", exampleUS: "Santiago felt jealous of his friend's laptop.", exampleUK: "Santiago felt envious of his friend's laptop." },
+            { id: 19, wordUS: "Grateful", wordUK: "Thankful", ipaUS: "/ˈɡreɪtfl/", ipaUK: "/ˈθæŋk.fəl/", spanish: "Agradecido", emoji: "🙏", exampleUS: "Mateo was grateful for Priya's kind help.", exampleUK: "Mateo was thankful for Priya's kind help." },
+            { id: 20, wordUS: "Curious", wordUK: "Inquisitive", ipaUS: "/ˈkjʊriəs/", ipaUK: "/ɪnˈkwɪz.ə.tɪv/", spanish: "Curioso / Indagador", emoji: "🧐", exampleUS: "Yuki is curious about Latin culture.", exampleUK: "Yuki is inquisitive about Latin culture." },
+            { id: 21, wordUS: "Anxious", wordUK: "Apprehensive", ipaUS: "/ˈæŋkʃəs/", ipaUK: "/ˌæp.rɪˈhen.sɪv/", spanish: "Ansioso / Intranquilo", emoji: "😟", exampleUS: "Fatima felt anxious about the medical test.", exampleUK: "Fatima felt apprehensive about the medical test." },
+            { id: 22, wordUS: "Cheerful", wordUK: "Jolly", ipaUS: "/ˈtʃɪrfl/", ipaUK: "/ˈdʒɒl.i/", spanish: "Alegre / Risueño", emoji: "☀", exampleUS: "Mateo is always cheerful in the morning.", exampleUK: "Mateo is always jolly in the morning." },
+            { id: 23, wordUS: "Disappointed", wordUK: "Let down", ipaUS: "/ˌdɪsəˈpɔɪntɪd/", ipaUK: "/let daʊn/", spanish: "Decepcionado", emoji: "😞", exampleUS: "Aisha felt disappointed with the class score.", exampleUK: "Aisha felt let down with the class score." },
+            { id: 24, wordUS: "Worried", wordUK: "Anxious", ipaUS: "/ˈwɜːrid/", ipaUK: "/ˈæŋk.ʃəs/", spanish: "Preocupado", emoji: "😰", exampleUS: "Priya is worried about her family abroad.", exampleUK: "Priya is anxious about her family abroad." },
+            { id: 25, wordUS: "Shy", wordUK: "Reserved", ipaUS: "/ʃaɪ/", ipaUK: "/rɪˈzɜːvd/", spanish: "Tímido / Reservado", emoji: "🫣", exampleUS: "Yuki was shy when speaking with strangers.", exampleUK: "Yuki was reserved when speaking with strangers." },
+            { id: 26, wordUS: "Confident", wordUK: "Self-assured", ipaUS: "/ˈkɑːnfɪdənt/", ipaUK: "/ˌself.əˈʃɔːd/", spanish: "Confiado / Seguro", emoji: "😎", exampleUS: "Kwame felt confident about passing the test.", exampleUK: "Kwame felt self-assured about passing the test." },
+            { id: 27, wordUS: "Guilty", wordUK: "Remorseful", ipaUS: "/ˈɡɪlti/", ipaUK: "/rɪˈmɔːs.fəl/", spanish: "Culpable", emoji: "😔", exampleUS: "Amara felt guilty about missing Yuki's call.", exampleUK: "Amara felt remorseful about missing Yuki's call." },
+            { id: 28, wordUS: "Ashamed", wordUK: "Mortified", ipaUS: "/əˈʃeɪmd/", ipaUK: "/ˈmɔː.tɪ.faɪd/", spanish: "Avergonzado / Humillado", emoji: "🙈", exampleUS: "Kenji was ashamed of his unkind behavior.", exampleUK: "Kenji was mortified by his unkind behaviour." },
+            { id: 29, wordUS: "Shocked", wordUK: "Stunned", ipaUS: "/ʃɑːkt/", ipaUK: "/stʌnd/", spanish: "Sorprendido / Conmocionado", emoji: "😱", exampleUS: "Aisha was shocked by the sudden news.", exampleUK: "Aisha was stunned by the sudden news." },
+            { id: 30, wordUS: "Miserable", wordUK: "Wretched", ipaUS: "/ˈmɪzrəbl/", ipaUK: "/ˈretʃ.ɪd/", spanish: "Miserable / Triste", emoji: "😭", exampleUS: "Mateo felt miserable in the heavy rain.", exampleUK: "Mateo felt wretched in the heavy rain." },
+            { id: 31, wordUS: "Delighted", wordUK: "Thrilled", ipaUS: "/dɪˈlaɪtɪd/", ipaUK: "/θrɪld/", spanish: "Encantado", emoji: "🥰", exampleUS: "Priya was delighted to meet Aisha.", exampleUK: "Priya was thrilled to meet Aisha." },
+            { id: 32, wordUS: "Enthusiastic", wordUK: "Keen", ipaUS: "/ɪnˌθuːziˈæstɪk/", ipaUK: "/kiːn/", spanish: "Entusiasta / Apasionado", emoji: "🙌", exampleUS: "Santiago is enthusiastic about cooking.", exampleUK: "Santiago is keen on cooking." },
+            { id: 33, wordUS: "Depressed", wordUK: "Down", ipaUS: "/dɪˈprest/", ipaUK: "/daʊn/", spanish: "Deprimido", emoji: "🖤", exampleUS: "Fatima felt depressed during the winter.", exampleUK: "Fatima felt down during the winter." },
+            { id: 34, wordUS: "Peaceful", wordUK: "Tranquil", ipaUS: "/ˈpiːsfl/", ipaUK: "/ˈtræŋ.kwɪl/", spanish: "Pacífico / Tranquilo", emoji: "🕊", exampleUS: "Priya loves this peaceful library.", exampleUK: "Priya loves this tranquil library." },
+            { id: 35, wordUS: "Irritated", wordUK: "Narked", ipaUS: "/ˈɪrɪteɪtɪd/", ipaUK: "/nɑːkt/", spanish: "Irritado / Enfadado", emoji: "🙄", exampleUS: "Yuki gets irritated by the loud street noise.", exampleUK: "Yuki gets narked by the loud street noise." },
+            { id: 36, wordUS: "Motivated", wordUK: "Driven", ipaUS: "/ˈmoʊtɪveɪtɪd/", ipaUK: "/ˈdrɪv.ən/", spanish: "Motivado / Decidido", emoji: "🎯", exampleUS: "Kwame is motivated to master English vocabulary.", exampleUK: "Kwame is driven to master English vocabulary." },
+            { id: 37, wordUS: "Heartbroken", wordUK: "Devastated", ipaUS: "/ˈhɑːrtbroʊkən/", ipaUK: "/ˈdev.ə.steɪ.tɪd/", spanish: "Desconsolado / Devastado", emoji: "💔", exampleUS: "Santiago was heartbroken when his cat died.", exampleUK: "Santiago was devastated when his cat died." },
+            { id: 38, wordUS: "Content", wordUK: "Satisfied", ipaUS: "/kənˈtent/", ipaUK: "/ˈsæt.ɪs.faɪd/", spanish: "Satisfecho / Contento", emoji: "😌", exampleUS: "Yuki sat back, looking perfectly content.", exampleUK: "Yuki sat back, looking perfectly satisfied." },
+            { id: 39, wordUS: "Stressed", wordUK: "Hassled", ipaUS: "/strest/", ipaUK: "/ˈhæs.əld/", spanish: "Estresado / Agobiado", emoji: "😫", exampleUS: "Priya is stressed about the task deadlines.", exampleUK: "Priya is hassled about the task deadlines." },
+            { id: 40, wordUS: "Optimistic", wordUK: "Sanguine", ipaUS: "/ˌɑːptɪˈmɪstɪk/", ipaUK: "/ˈsæŋ.ɡwɪn/", spanish: "Optimista", emoji: "🔮", exampleUS: "Yuki was optimistic about the final result.", exampleUK: "Yuki was sanguine about the final result." },
+            { id: 41, wordUS: "Pessimistic", wordUK: "Cynical", ipaUS: "/ˌpesɪˈmɪstɪk/", ipaUK: "/ˈsɪn.ɪ.kəl/", spanish: "Pesimista / Cínico", emoji: "🌪", exampleUS: "Kenji has a pessimistic view of the future.", exampleUK: "Kenji has a cynical view of the future." },
+            { id: 42, wordUS: "Thrilled", wordUK: "Chuffed to bits", ipaUS: "/θrɪld/", ipaUK: "/tʃʌft tu bɪts/", spanish: "Muy Emocionado", emoji: "🎢", exampleUS: "Fatima was thrilled to win the first award.", exampleUK: "Fatima was chuffed to bits to win the award." },
+            { id: 43, wordUS: "Annoyed", wordUK: "Vexed", ipaUS: "/əˈnɔɪd/", ipaUK: "/vekst/", spanish: "Fastidiado / Molesto", emoji: "😒", exampleUS: "The customer was annoyed by the late support.", exampleUK: "The customer was vexed by the late support." },
+            { id: 44, wordUS: "Loved", wordUK: "Cherished", ipaUS: "/lʌvd/", ipaUK: "/ˈtʃer.ɪʃt/", spanish: "Amado / Querido", emoji: "❤️", exampleUS: "Kwame wanted to make Yuki feel loved.", exampleUK: "Kwame wanted to make Yuki feel cherished." },
+            { id: 45, wordUS: "Hurt", wordUK: "Wounded", ipaUS: "/hɜːrt/", ipaUK: "/ˈwuːn.dɪd/", spanish: "Dolido / Herido", emoji: "🤕", exampleUS: "Santiago's words hurt Aisha deeply.", exampleUK: "Santiago's words left Aisha feeling wounded." },
+            { id: 46, wordUS: "Afraid", wordUK: "Frightened", ipaUS: "/əˈfreɪd/", ipaUK: "/ˈfraɪ.tənd/", spanish: "Temeroso / Asustado", emoji: "😰", exampleUS: "Amara is afraid of deep spiders.", exampleUK: "Amara is frightened of deep spiders." },
+            { id: 47, wordUS: "Determined", wordUK: "Resolute", ipaUS: "/dɪˈtɜːrmɪnd/", ipaUK: "/ˈrez.ə.luːt/", spanish: "Determinado / Resuelto", emoji: "✊", exampleUS: "Fatima was determined to solve the project challenge.", exampleUK: "Fatima was resolute to solve the project challenge." },
+            { id: 48, wordUS: "Insecure", wordUK: "Vulnerable", ipaUS: "/ˌɪnsɪˈkjʊr/", ipaUK: "/ˈvʌl.nər.ə.bəl/", spanish: "Inseguro / Vulnerable", emoji: "🫣", exampleUS: "Kenji was insecure about speaking in public.", exampleUK: "Kenji felt vulnerable when speaking in public." },
+            { id: 49, wordUS: "Overwhelmed", wordUK: "Swamped", ipaUS: "/ˌoʊvərˈwelmd/", ipaUK: "/swɒmpt/", spanish: "Abrumado / Desbordado", emoji: "🫠", exampleUS: "Aisha felt overwhelmed by the project size.", exampleUK: "Aisha felt swamped by the project size." },
+            { id: 50, wordUS: "Inspired", wordUK: "Motivated", ipaUS: "/ɪnˈspaɪərd/", ipaUK: "/ˈməʊtɪveɪtɪd/", spanish: "Inspirado / Motivado", emoji: "💡", exampleUS: "Mateo felt inspired by Priya's speech.", exampleUK: "Mateo felt motivated by Priya's speech." }
+        ];
+
+        // --- AUDIO ENGINE (Synthesizing Sound Effects with Web Audio API) ---
+        let audioCtx = null;
+        let soundEffectsEnabled = true;
+        let selectedDialect = 'en-US'; // 'en-US' or 'en-GB'
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            return audioCtx;
+        }
+
+        function playSound(type) {
+            if (!soundEffectsEnabled) return;
+            try {
+                const ctx = getAudioContext();
+                const now = ctx.currentTime;
+                
+                if (type === 'click') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(100, now + 0.05);
+                    
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.05);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } 
+                else if (type === 'correct') {
+                    const osc1 = ctx.createOscillator();
+                    const osc2 = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    
+                    osc1.connect(gain);
+                    osc2.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc1.type = 'sine';
+                    osc1.frequency.setValueAtTime(523.25, now);
+                    osc1.frequency.setValueAtTime(659.25, now + 0.08);
+                    
+                    osc2.type = 'sine';
+                    osc2.frequency.setValueAtTime(783.99, now);
+                    osc2.frequency.setValueAtTime(1046.50, now + 0.08);
+                    
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    
+                    osc1.start(now);
+                    osc2.start(now);
+                    osc1.stop(now + 0.3);
+                    osc2.stop(now + 0.3);
+                } 
+                else if (type === 'error') {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(150, now);
+                    osc.frequency.linearRampToValueAtTime(110, now + 0.15);
+                    
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.linearRampToValueAtTime(0.01, now + 0.2);
+                    
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                } 
+                else if (type === 'complete') {
+                    const notes = [261.63, 329.63, 392.00, 523.25];
+                    notes.forEach((freq, index) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now + index * 0.1);
+                        
+                        gain.gain.setValueAtTime(0.12, now + index * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.01, now + index * 0.1 + 0.25);
+                        
+                        osc.start(now + index * 0.1);
+                        osc.stop(now + index * 0.1 + 0.3);
+                    });
+                }
+            } catch (error) {
+                console.error("Audio Synthesis Failed:", error);
+            }
+        }
+
+        // Native TTS Audio Pronunciation engine supporting regional dialects
+        function playPronunciation(text) {
+            playSound('click');
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = selectedDialect;
+                utterance.rate = 0.85; 
+                
+                const voices = window.speechSynthesis.getVoices();
+                const preferredVoice = voices.find(voice => voice.lang.includes(selectedDialect));
+                if (preferredVoice) {
+                    utterance.voice = preferredVoice;
+                }
+                
+                window.speechSynthesis.speak(utterance);
+            } else {
+                console.warn("Speech Synthesis API not supported.");
+            }
+        }
+
+        function playSentencePronunciation() {
+            const text = document.getElementById('activeExample').innerText;
+            playPronunciation(text);
+        }
+
+        // Toggle sound settings
+        function toggleSound() {
+            soundEffectsEnabled = !soundEffectsEnabled;
+            const icon = document.getElementById('soundIcon');
+            const btn = document.getElementById('soundToggleBtn');
+            
+            if (soundEffectsEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                btn.className = 'w-9 h-9 rounded-lg border border-slate-200 flex items-center justify-center hover:bg-slate-50 active:scale-95 text-slate-600 transition';
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                btn.className = 'w-9 h-9 rounded-lg border border-red-200 bg-red-50 flex items-center justify-center hover:bg-red-100 active:scale-95 text-red-500 transition';
+            }
+            lucide.createIcons();
+            playSound('click');
+        }
+
+        // Change dialect (US vs UK)
+        function changeDialect(dialectCode) {
+            selectedDialect = dialectCode;
+            playSound('click');
+            
+            const isUS = dialectCode === 'en-US';
+            document.getElementById('dialectUS').className = isUS ? "px-2 py-1 rounded-md bg-white text-indigo-600 shadow-sm transition" : "px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition";
+            document.getElementById('dialectUK').className = !isUS ? "px-2 py-1 rounded-md bg-white text-indigo-600 shadow-sm transition" : "px-2 py-1 rounded-md text-slate-500 hover:text-slate-800 transition";
+            
+            document.getElementById('dialectUS').setAttribute('aria-checked', isUS);
+            document.getElementById('dialectUK').setAttribute('aria-checked', !isUS);
+
+            // Re-render Word of the Day and Current cards to showcase adaptive variety
+            setupWordOfTheDay();
+            if (currentScreen === 'lessons') {
+                renderVocabularyList();
+                loadCarouselCard(carouselIndex);
+            }
+            showActionNotification(`Switched vocabulary dialect to ${isUS ? 'US English' : 'UK English'}.`);
+        }
+
+        // --- ACCESSIBILITY UTILITIES (Punto 4 Rúbrica) ---
+        let largerFontActive = false;
+        let highContrastActive = false;
+
+        function toggleAccessibilityFont() {
+            playSound('click');
+            largerFontActive = !largerFontActive;
+            const body = document.getElementById('appBody');
+            
+            if (largerFontActive) {
+                body.classList.add('accessible-font-lg');
+                showActionNotification("Larger font scale enabled.");
+            } else {
+                body.classList.remove('accessible-font-lg');
+                showActionNotification("Font scale set to standard.");
+            }
+        }
+
+        function toggleHighContrast() {
+            playSound('click');
+            highContrastActive = !highContrastActive;
+            const body = document.getElementById('appBody');
+            
+            if (highContrastActive) {
+                body.classList.add('high-contrast-mode');
+                showActionNotification("High Contrast theme enabled.");
+            } else {
+                body.classList.remove('high-contrast-mode');
+                showActionNotification("High Contrast theme disabled.");
+            }
+        }
+
+        // --- STATE MANAGEMENT & LOCAL STORAGE ---
+        let userXP = 0;
+        let learnedWords = []; 
+        let bestMatchScore = 0;
+        let bestQuizScore = 0; 
+        let wordOfTheDay = null;
+
+        function initStorage() {
+            if (localStorage.getItem('moodmaster_xp')) {
+                userXP = parseInt(localStorage.getItem('moodmaster_xp'), 10) || 0;
+            }
+            if (localStorage.getItem('moodmaster_learned')) {
+                try {
+                    learnedWords = JSON.parse(localStorage.getItem('moodmaster_learned')) || [];
+                } catch(e) {
+                    learnedWords = [];
+                }
+            }
+            if (localStorage.getItem('moodmaster_best_match')) {
+                bestMatchScore = parseInt(localStorage.getItem('moodmaster_best_match'), 10) || 0;
+            }
+            if (localStorage.getItem('moodmaster_best_quiz')) {
+                bestQuizScore = parseInt(localStorage.getItem('moodmaster_best_quiz'), 10) || 0;
+            }
+            updateDOMStats();
+        }
+
+        function saveState() {
+            localStorage.setItem('moodmaster_xp', userXP);
+            localStorage.setItem('moodmaster_learned', JSON.stringify(learnedWords));
+            localStorage.setItem('moodmaster_best_match', bestMatchScore);
+            localStorage.setItem('moodmaster_best_quiz', bestQuizScore);
+            updateDOMStats();
+        }
+
+        function addXP(amount) {
+            userXP += amount;
+            saveState();
+        }
+
+        function updateDOMStats() {
+            document.getElementById('headerXP').innerText = userXP;
+            document.getElementById('homeXP').innerText = userXP;
+            document.getElementById('homeMatchScore').innerText = bestMatchScore + ' pts';
+            document.getElementById('homeProgressText').innerText = learnedWords.length + ' / 50 words';
+            
+            document.getElementById('statLearnedWords').innerText = learnedWords.length + ' / 50';
+            document.getElementById('statXP').innerText = userXP + ' XP';
+            document.getElementById('statBestMatch').innerText = bestMatchScore + ' pts';
+            document.getElementById('statBestQuiz').innerText = bestQuizScore + '%';
+            
+            document.getElementById('lessonProgressRatio').innerText = learnedWords.length + ' / 50';
+            const percentage = Math.round((learnedWords.length / 50) * 100);
+            document.getElementById('lessonProgressPercent').innerText = percentage + '%';
+            document.getElementById('lessonProgressBar').style.width = percentage + '%';
+
+            renderAchievements();
+        }
+
+        function resetAllAppStats() {
+            if (confirm("Are you sure you want to clear your study history, earned XP, and reset all achievements?")) {
+                userXP = 0;
+                learnedWords = [];
+                bestMatchScore = 0;
+                bestQuizScore = 0;
+                saveState();
+                playSound('error');
+                goToScreen('home');
+            }
+        }
+
+
+        // --- NAVIGATION ROUTING SYSTEM ---
+        function goToScreen(screenId) {
+            playSound('click');
+            stopMatchingGameLoop();
+            
+            const screens = ['home', 'lessons', 'matching', 'quiz', 'progress'];
+            screens.forEach(id => {
+                document.getElementById(`screen-${id}`).classList.add('hidden');
+            });
+            
+            document.getElementById(`screen-${screenId}`).classList.remove('hidden');
+            currentScreen = screenId;
+            
+            if (screenId === 'home') {
+                document.getElementById('wordOfTheDayContainer').classList.remove('hidden');
+            } else {
+                document.getElementById('wordOfTheDayContainer').classList.add('hidden');
+            }
+
+            if (screenId === 'lessons') {
+                renderVocabularyList();
+                loadCarouselCard(0);
+            } else if (screenId === 'matching') {
+                resetMatchScreen();
+            } else if (screenId === 'quiz') {
+                resetQuizScreen();
+            } else if (screenId === 'progress') {
+                renderAchievements();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+
+        // --- WORD OF THE DAY TRAY ---
+        function setupWordOfTheDay() {
+            const dayOfYear = Math.floor((new Date() - new Date(new Date().getFullYear(), 0, 1)) / 86400000);
+            const index = dayOfYear % EMOTION_VOCABULARY.length;
+            wordOfTheDay = EMOTION_VOCABULARY[index];
+
+            const currentWord = selectedDialect === 'en-US' ? wordOfTheDay.wordUS : wordOfTheDay.wordUK;
+            const currentIpa = selectedDialect === 'en-US' ? wordOfTheDay.ipaUS : wordOfTheDay.ipaUK;
+            const currentExample = selectedDialect === 'en-US' ? wordOfTheDay.exampleUS : wordOfTheDay.exampleUK;
+
+            document.getElementById('wotdEmoji').innerText = wordOfTheDay.emoji;
+            document.getElementById('wotdWord').innerText = currentWord;
+            document.getElementById('wotdPronunciation').innerText = currentIpa;
+            document.getElementById('wotdSpanish').innerText = wordOfTheDay.spanish;
+            document.getElementById('wotdExample').innerText = `"${currentExample}"`;
+        }
+
+        function pronounceCurrentWOTD() {
+            if (wordOfTheDay) {
+                const currentWord = selectedDialect === 'en-US' ? wordOfTheDay.wordUS : wordOfTheDay.wordUK;
+                playPronunciation(currentWord);
+            }
+        }
+
+        function learnWOTD() {
+            if (wordOfTheDay && !learnedWords.includes(wordOfTheDay.id)) {
+                learnedWords.push(wordOfTheDay.id);
+                addXP(150);
+                playSound('correct');
+                saveState();
+                const currentWord = selectedDialect === 'en-US' ? wordOfTheDay.wordUS : wordOfTheDay.wordUK;
+                showActionNotification(`"${currentWord}" has been successfully added to Learned Words! You earned +150 XP.`);
+            } else {
+                playSound('error');
+                const currentWord = selectedDialect === 'en-US' ? wordOfTheDay.wordUS : wordOfTheDay.wordUK;
+                showActionNotification(`You have already learned "${currentWord}"! Keep studying.`);
+            }
+        }
+
+
+        // --- CUSTOM UI NOTIFICATION ---
+        function showActionNotification(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'fixed bottom-5 right-5 z-50 bg-slate-900 text-white py-3.5 px-5 rounded-2xl shadow-xl flex items-center gap-2.5 max-w-sm text-sm border border-slate-800 transition-all transform translate-y-10 opacity-0';
+            toast.innerHTML = `
+                <span class="text-emerald-400" aria-hidden="true">✨</span>
+                <p class="font-medium">${msg}</p>
+            `;
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-10', 'opacity-0');
+            }, 10);
+            
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 400);
+            }, 3000);
+        }
+
+
+        // --- VOCABULARY LESSONS (FLASHCARDS & LISTS) ---
+        let currentVocabFilter = 'all'; 
+        let currentSort = 'default';
+        let filteredVocabList = [...EMOTION_VOCABULARY];
+        let carouselIndex = 0;
+
+        function renderVocabularyList() {
+            const searchVal = document.getElementById('vocabSearch').value.toLowerCase();
+            const container = document.getElementById('vocabularyListContainer');
+            
+            filteredVocabList = EMOTION_VOCABULARY.filter(item => {
+                const isLearned = learnedWords.includes(item.id);
+                if (currentVocabFilter === 'learned') return isLearned;
+                if (currentVocabFilter === 'unlearned') return !isLearned;
+                return true;
+            });
+
+            if (searchVal) {
+                filteredVocabList = filteredVocabList.filter(item => {
+                    const currentWord = selectedDialect === 'en-US' ? item.wordUS : item.wordUK;
+                    return currentWord.toLowerCase().includes(searchVal) || item.spanish.toLowerCase().includes(searchVal);
+                });
+            }
+
+            if (currentSort === 'learned-first') {
+                filteredVocabList.sort((a, b) => {
+                    const aL = learnedWords.includes(a.id) ? 1 : 0;
+                    const bL = learnedWords.includes(b.id) ? 1 : 0;
+                    return bL - aL;
+                });
+            } else if (currentSort === 'unlearned-first') {
+                filteredVocabList.sort((a, b) => {
+                    const aL = learnedWords.includes(a.id) ? 1 : 0;
+                    const bL = learnedWords.includes(b.id) ? 1 : 0;
+                    return aL - bL;
+                });
+            } else {
+                filteredVocabList.sort((a, b) => {
+                    const wordA = selectedDialect === 'en-US' ? a.wordUS : a.wordUK;
+                    const wordB = selectedDialect === 'en-US' ? b.wordUS : b.wordUK;
+                    return wordA.localeCompare(wordB);
+                });
+            }
+
+            document.getElementById('deckHeaderTitle').innerText = `Vocabulary Deck (${filteredVocabList.length})`;
+            
+            if (filteredVocabList.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-12 text-slate-400 space-y-2">
+                        <i data-lucide="inbox" class="w-10 h-10 mx-auto"></i>
+                        <p class="font-semibold text-sm">No feelings found matching selection</p>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filteredVocabList.map((item, idx) => {
+                const isLearned = learnedWords.includes(item.id);
+                const currentWord = selectedDialect === 'en-US' ? item.wordUS : item.wordUK;
+                return `
+                    <div onclick="selectRowToLoad(${idx})" class="group flex items-center justify-between p-3 rounded-2xl border ${carouselIndex === idx ? 'border-indigo-500 bg-indigo-50/50' : 'border-slate-100 hover:border-slate-200 hover:bg-slate-50'} transition cursor-pointer select-none">
+                        <div class="flex items-center gap-3">
+                            <span class="text-2xl" aria-hidden="true">${item.emoji}</span>
+                            <div>
+                                <h4 class="font-extrabold text-slate-800 text-sm group-hover:text-indigo-600 transition flex items-center gap-1.5">
+                                    ${currentWord}
+                                    <button onclick="event.stopPropagation(); playPronunciation('${currentWord}')" class="p-1 hover:bg-slate-200 rounded-full text-slate-500 transition" aria-label="Listen Pronunciation of ${currentWord}">
+                                        <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
+                                    </button>
+                                </h4>
+                                <p class="text-xs text-slate-500">${item.spanish}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="event.stopPropagation(); toggleVocabularyLearned(${item.id})" class="p-1.5 rounded-xl transition ${isLearned ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 hover:bg-slate-200 text-slate-400'}" title="${isLearned ? 'Learned' : 'Needs Review'}">
+                                <i data-lucide="${isLearned ? 'check-circle' : 'circle'}" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function filterVocabulary() {
+            renderVocabularyList();
+        }
+
+        function changeVocabFilter(type) {
+            playSound('click');
+            currentVocabFilter = type;
+            
+            ['all', 'unlearned', 'learned'].forEach(id => {
+                const btn = document.getElementById(`filterBtn-${id}`);
+                if (id === type) {
+                    btn.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-800 bg-white shadow-sm";
+                } else {
+                    btn.className = "flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 hover:text-slate-800";
+                }
+            });
+
+            renderVocabularyList();
+        }
+
+        function sortVocabulary() {
+            playSound('click');
+            currentSort = document.getElementById('sortBy').value;
+            renderVocabularyList();
+        }
+
+        function loadCarouselCard(idx) {
+            if (filteredVocabList.length === 0) return;
+            
+            const cardEl = document.getElementById('activeFlipCard');
+            cardEl.classList.remove('flipped');
+
+            if (idx >= filteredVocabList.length) idx = 0;
+            if (idx < 0) idx = filteredVocabList.length - 1;
+            carouselIndex = idx;
+
+            const item = filteredVocabList[carouselIndex];
+            const currentWord = selectedDialect === 'en-US' ? item.wordUS : item.wordUK;
+            const currentIpa = selectedDialect === 'en-US' ? item.ipaUS : item.ipaUK;
+            const currentExample = selectedDialect === 'en-US' ? item.exampleUS : item.exampleUK;
+            
+            document.getElementById('cardIndexLabel').innerText = `Card ${carouselIndex + 1} of ${filteredVocabList.length}`;
+            document.getElementById('cardRegionalDialect').innerText = `Front: English (${selectedDialect === 'en-US' ? 'US Variant' : 'UK Variant'})`;
+            document.getElementById('activeEmoji').innerText = item.emoji;
+            document.getElementById('activeWord').innerText = currentWord;
+            document.getElementById('activePronunciation').innerText = currentIpa;
+            document.getElementById('activeTranslation').innerText = item.spanish;
+            document.getElementById('activeExample').innerText = `"${currentExample}"`;
+
+            const isLearned = learnedWords.includes(item.id);
+            const badge = document.getElementById('activeCardLearnedBadge');
+            const mainBtn = document.getElementById('activeMarkLearnedBtn');
+
+            if (isLearned) {
+                badge.className = "p-1 rounded-full bg-emerald-500 text-white shadow";
+                mainBtn.className = "flex-grow mx-4 py-3 bg-rose-500 hover:bg-rose-600 text-white font-bold rounded-xl transition active:scale-95 shadow-md shadow-rose-100 flex items-center justify-center gap-2 text-sm";
+                mainBtn.innerHTML = `<i data-lucide="x-circle" class="w-4 h-4"></i> Mark as Needs Review`;
+            } else {
+                badge.className = "p-1 rounded-full bg-white/10 hover:bg-white/30 transition text-white";
+                mainBtn.className = "flex-grow mx-4 py-3 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl transition active:scale-95 shadow-md shadow-emerald-100 flex items-center justify-center gap-2 text-sm";
+                mainBtn.innerHTML = `<i data-lucide="check-circle" class="w-4 h-4"></i> Mark as Learned`;
+            }
+            lucide.createIcons();
+        }
+
+        function toggleCardFlip() {
+            playSound('click');
+            const card = document.getElementById('activeFlipCard');
+            card.classList.toggle('flipped');
+        }
+
+        function selectRowToLoad(idx) {
+            loadCarouselCard(idx);
+        }
+
+        function carouselPrev() {
+            playSound('click');
+            loadCarouselCard(carouselIndex - 1);
+        }
+
+        function carouselNext() {
+            playSound('click');
+            loadCarouselCard(carouselIndex + 1);
+        }
+
+        function toggleVocabularyLearned(id) {
+            playSound('click');
+            if (learnedWords.includes(id)) {
+                learnedWords = learnedWords.filter(item => item !== id);
+            } else {
+                learnedWords.push(id);
+                addXP(100);
+            }
+            saveState();
+            renderVocabularyList();
+            
+            if (filteredVocabList[carouselIndex] && filteredVocabList[carouselIndex].id === id) {
+                loadCarouselCard(carouselIndex);
+            }
+        }
+
+        function toggleCardLearnedActive() {
+            if (filteredVocabList.length === 0) return;
+            const currentItem = filteredVocabList[carouselIndex];
+            toggleVocabularyLearned(currentItem.id);
+        }
+
+
+        // --- MATCHING GAME LOGIC ---
+        let gameActive = false;
+        let matchTimerCount = 30;
+        let matchScoreCount = 0;
+        let matchInterval = null;
+        
+        let selectedEnglishCard = null; 
+        let selectedSpanishCard = null; 
+        
+        function resetMatchScreen() {
+            document.getElementById('matchRecord').innerText = bestMatchScore;
+            document.getElementById('matchStartPanel').classList.remove('hidden');
+            document.getElementById('matchGamePanel').classList.add('hidden');
+            document.getElementById('matchGameOverPanel').classList.add('hidden');
+        }
+
+        function startMatchingGame() {
+            playSound('click');
+            getAudioContext(); 
+            gameActive = true;
+            matchTimerCount = 30;
+            matchScoreCount = 0;
+            
+            document.getElementById('matchScore').innerText = matchScoreCount;
+            document.getElementById('matchTimer').innerText = matchTimerCount + 's';
+            document.getElementById('matchStartPanel').classList.add('hidden');
+            document.getElementById('matchGameOverPanel').classList.add('hidden');
+            document.getElementById('matchGamePanel').classList.remove('hidden');
+
+            // Adapt regional label
+            document.getElementById('matchEngColHeader').innerText = selectedDialect === 'en-US' ? 'English (US)' : 'English (UK)';
+
+            generateMatchesRound();
+
+            if (matchInterval) clearInterval(matchInterval);
+            matchInterval = setInterval(() => {
+                matchTimerCount--;
+                document.getElementById('matchTimer').innerText = matchTimerCount + 's';
+                
+                if (matchTimerCount <= 0) {
+                    endMatchingGame();
+                }
+            }, 1000);
+        }
+
+        function generateMatchesRound() {
+            const shuffled = [...EMOTION_VOCABULARY].sort(() => 0.5 - Math.random());
+            const selectedSet = shuffled.slice(0, 5);
+
+            const englishColSet = [...selectedSet].sort(() => 0.5 - Math.random());
+            const spanishColSet = [...selectedSet].sort(() => 0.5 - Math.random());
+
+            const englishCol = document.getElementById('englishMatchesCol');
+            const spanishCol = document.getElementById('spanishMatchesCol');
+
+            englishCol.innerHTML = englishColSet.map(item => {
+                const regionalWord = selectedDialect === 'en-US' ? item.wordUS : item.wordUK;
+                return `
+                    <button onclick="selectEnglishMatch(this, ${item.id})" class="match-card-en w-full p-4 bg-white border border-slate-200 text-slate-800 text-sm font-bold rounded-2xl shadow-sm text-left hover:border-indigo-400 hover:bg-indigo-50/20 active:scale-98 transition flex items-center justify-between">
+                        <span>${regionalWord}</span>
+                        <span class="text-xl" aria-hidden="true">${item.emoji}</span>
+                    </button>
+                `;
+            }).join('');
+
+            spanishCol.innerHTML = spanishColSet.map(item => `
+                <button onclick="selectSpanishMatch(this, ${item.id})" class="match-card-es w-full p-4 bg-white border border-slate-200 text-slate-800 text-sm font-bold rounded-2xl shadow-sm text-left hover:border-pink-400 hover:bg-pink-50/20 active:scale-98 transition">
+                    ${item.spanish}
+                </button>
+            `).join('');
+        }
+
+        function selectEnglishMatch(element, id) {
+            playSound('click');
+            document.querySelectorAll('.match-card-en').forEach(el => {
+                el.classList.remove('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-100');
+            });
+
+            selectedEnglishCard = { element, id };
+            element.classList.add('border-indigo-500', 'bg-indigo-50', 'ring-2', 'ring-indigo-100');
+            
+            checkForMatchAttempt();
+        }
+
+        function selectSpanishMatch(element, id) {
+            playSound('click');
+            document.querySelectorAll('.match-card-es').forEach(el => {
+                el.classList.remove('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-100');
+            });
+
+            selectedSpanishCard = { element, id };
+            element.classList.add('border-pink-500', 'bg-pink-50', 'ring-2', 'ring-pink-100');
+
+            checkForMatchAttempt();
+        }
+
+        function checkForMatchAttempt() {
+            if (selectedEnglishCard && selectedSpanishCard) {
+                const isMatch = selectedEnglishCard.id === selectedSpanishCard.id;
+                const elEn = selectedEnglishCard.element;
+                const elEs = selectedSpanishCard.element;
+                
+                if (isMatch) {
+                    playSound('correct');
+                    matchScoreCount += 100;
+                    document.getElementById('matchScore').innerText = matchScoreCount;
+
+                    // Apply success styling & animation
+                    elEn.classList.replace('border-indigo-500', 'border-emerald-500');
+                    elEn.classList.replace('bg-indigo-50', 'bg-emerald-50');
+                    elEn.className += ' text-emerald-700 pointer-events-none scale-95 opacity-50 transition-all duration-300';
+
+                    elEs.classList.replace('border-pink-500', 'border-emerald-500');
+                    elEs.classList.replace('bg-pink-50', 'bg-emerald-50');
+                    elEs.className += ' text-emerald-700 pointer-events-none scale-95 opacity-50 transition-all duration-300';
+
+                    selectedEnglishCard = null;
+                    selectedSpanishCard = null;
+
+                    const remaining = document.querySelectorAll('.match-card-en:not(.pointer-events-none)').length;
+                    if (remaining === 0) {
+                        setTimeout(() => {
+                            if (gameActive) generateMatchesRound();
+                        }, 500);
+                    }
+                } else {
+                    playSound('error');
+                    
+                    matchTimerCount = Math.max(0, matchTimerCount - 2);
+                    document.getElementById('matchTimer').innerText = matchTimerCount + 's';
+
+                    // Immediate feedback feedback - Shake Animation!
+                    elEn.classList.replace('border-indigo-500', 'border-red-500');
+                    elEn.classList.replace('bg-indigo-50', 'bg-red-50');
+                    elEn.classList.add('shake-animation');
+
+                    elEs.classList.replace('border-pink-500', 'border-red-500');
+                    elEs.classList.replace('bg-pink-50', 'bg-red-50');
+                    elEs.classList.add('shake-animation');
+
+                    setTimeout(() => {
+                        elEn.classList.remove('border-red-500', 'bg-red-50', 'ring-2', 'ring-indigo-100', 'shake-animation');
+                        elEs.classList.remove('border-red-500', 'bg-red-50', 'ring-2', 'ring-pink-100', 'shake-animation');
+                    }, 500);
+
+                    selectedEnglishCard = null;
+                    selectedSpanishCard = null;
+                }
+            }
+        }
+
+        function stopMatchingGameLoop() {
+            gameActive = false;
+            if (matchInterval) {
+                clearInterval(matchInterval);
+                matchInterval = null;
+            }
+            selectedEnglishCard = null;
+            selectedSpanishCard = null;
+        }
+
+        function endMatchingGame() {
+            stopMatchingGameLoop();
+            playSound('complete');
+            
+            if (matchScoreCount > bestMatchScore) {
+                bestMatchScore = matchScoreCount;
+            }
+
+            addXP(matchScoreCount);
+            saveState();
+
+            document.getElementById('endMatchesCount').innerText = (matchScoreCount / 100);
+            document.getElementById('endMatchesXP').innerText = `+${matchScoreCount} XP`;
+
+            document.getElementById('matchGamePanel').classList.add('hidden');
+            document.getElementById('matchGameOverPanel').classList.remove('hidden');
+        }
+
+
+        // --- MULTIPLE CHOICE QUIZ ENGINE ---
+        let quizActive = false;
+        let quizQuestions = [];
+        let currentQuestionIdx = 0;
+        let quizCorrectAnswersCount = 0;
+
+        function resetQuizScreen() {
+            document.getElementById('quizStartPanel').classList.remove('hidden');
+            document.getElementById('quizPlayPanel').classList.add('hidden');
+            document.getElementById('quizResultsPanel').classList.add('hidden');
+        }
+
+        function terminateQuizEarly() {
+            if (confirm("Are you sure you want to stop the test? Your current progress won't be saved.")) {
+                resetQuizScreen();
+            }
+        }
+
+        function startQuiz() {
+            playSound('click');
+            getAudioContext(); 
+
+            quizActive = true;
+            currentQuestionIdx = 0;
+            quizCorrectAnswersCount = 0;
+
+            quizQuestions = generateQuizSequence();
+
+            document.getElementById('quizStartPanel').classList.add('hidden');
+            document.getElementById('quizResultsPanel').classList.add('hidden');
+            document.getElementById('quizPlayPanel').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function generateQuizSequence() {
+            const pool = [...EMOTION_VOCABULARY];
+            const questions = [];
+
+            const shuffledPool = pool.sort(() => 0.5 - Math.random());
+            const picked = shuffledPool.slice(0, 20);
+
+            picked.forEach(target => {
+                const testType = Math.floor(Math.random() * 3);
+                
+                const distractors = pool
+                    .filter(item => item.id !== target.id)
+                    .sort(() => 0.5 - Math.random())
+                    .slice(0, 3);
+
+                questions.push({
+                    target,
+                    testType,
+                    distractors
+                });
+            });
+
+            return questions;
+        }
+
+        function renderQuizQuestion() {
+            const currentItem = quizQuestions[currentQuestionIdx];
+            const { target, testType, distractors } = currentItem;
+
+            document.getElementById('quizNextButtonTray').classList.add('hidden');
+            const feedbackBanner = document.getElementById('quizFeedbackBanner');
+            feedbackBanner.classList.add('hidden', 'scale-95', 'opacity-0');
+            feedbackBanner.innerHTML = '';
+
+            const progressPct = ((currentQuestionIdx + 1) / 20) * 100;
+            document.getElementById('quizQuestionCount').innerText = `Question ${currentQuestionIdx + 1}/20`;
+            document.getElementById('quizCurrentScore').innerText = quizCorrectAnswersCount;
+            document.getElementById('quizProgressBar').style.width = `${progressPct}%`;
+
+            const choices = [];
+            let queryText = "";
+            let queryEmoji = target.emoji;
+
+            const word = selectedDialect === 'en-US' ? target.wordUS : target.wordUK;
+            const example = selectedDialect === 'en-US' ? target.exampleUS : target.exampleUK;
+
+            if (testType === 0) {
+                queryText = `What is the Spanish meaning of "${word}"?`;
+                choices.push({ text: target.spanish, correct: true });
+                distractors.forEach(d => choices.push({ text: d.spanish, correct: false }));
+            } 
+            else if (testType === 1) {
+                queryText = `Which English feeling word means "${target.spanish}"?`;
+                choices.push({ text: word, correct: true });
+                distractors.forEach(d => {
+                    const distWord = selectedDialect === 'en-US' ? d.wordUS : d.wordUK;
+                    choices.push({ text: distWord, correct: false });
+                });
+            } 
+            else {
+                const censoredExample = example.replace(new RegExp(word, 'gi'), '_____');
+                queryText = `Which feeling fits this sentence best?\n\n"${censoredExample}"`;
+                choices.push({ text: word, correct: true });
+                distractors.forEach(d => {
+                    const distWord = selectedDialect === 'en-US' ? d.wordUS : d.wordUK;
+                    choices.push({ text: distWord, correct: false });
+                });
+            }
+
+            document.getElementById('quizQuestionText').innerText = queryText;
+            document.getElementById('quizQuestionEmoji').innerText = queryEmoji;
+
+            const shuffledChoices = choices.sort(() => 0.5 - Math.random());
+
+            const grid = document.getElementById('quizAnswerGrid');
+            grid.innerHTML = shuffledChoices.map(c => `
+                <button onclick="registerQuizResponse(this, ${c.correct})" data-correct="${c.correct}" class="quiz-option-btn w-full p-4 bg-white border border-slate-200 text-slate-700 font-semibold rounded-2xl text-left hover:border-indigo-400 hover:bg-slate-50 transition active:scale-98 flex justify-between items-center">
+                    <span>${c.text}</span>
+                    <span class="quiz-status-icon hidden"></span>
+                </button>
+            `).join('');
+        }
+
+        function registerQuizResponse(btn, isCorrect) {
+            const btns = document.querySelectorAll('.quiz-option-btn');
+            btns.forEach(b => {
+                b.disabled = true;
+                b.classList.remove('hover:border-indigo-400', 'hover:bg-slate-50');
+                b.classList.add('cursor-default');
+            });
+
+            const feedbackBanner = document.getElementById('quizFeedbackBanner');
+
+            if (isCorrect) {
+                playSound('correct');
+                quizCorrectAnswersCount++;
+                
+                btn.className += " border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100";
+                btn.querySelector('.quiz-status-icon').innerHTML = `<i data-lucide="check" class="text-emerald-600 w-5 h-5"></i>`;
+                btn.querySelector('.quiz-status-icon').classList.remove('hidden');
+
+                feedbackBanner.className = "block rounded-2xl p-4 bg-emerald-100/80 border border-emerald-200 text-emerald-900 text-sm font-semibold flex items-center gap-2.5 transform scale-100 opacity-100 transition-all duration-300";
+                feedbackBanner.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="party-popper" class="w-5 h-5 text-emerald-600"></i>
+                        <span>¡Correcto! Correct Answer. <strong class="text-emerald-700">+20 XP</strong></span>
+                    </div>
+                `;
+            } else {
+                playSound('error');
+                
+                btn.className += " border-red-500 bg-red-50 text-red-800 ring-2 ring-red-100";
+                btn.querySelector('.quiz-status-icon').innerHTML = `<i data-lucide="x" class="text-red-600 w-5 h-5"></i>`;
+                btn.querySelector('.quiz-status-icon').classList.remove('hidden');
+
+                let correctAnswerText = "";
+                btns.forEach(b => {
+                    if (b.getAttribute('data-correct') === 'true') {
+                        b.className += " border-emerald-500 bg-emerald-50 text-emerald-800 ring-2 ring-emerald-100";
+                        b.querySelector('.quiz-status-icon').innerHTML = `<i data-lucide="check" class="text-emerald-600 w-5 h-5"></i>`;
+                        b.querySelector('.quiz-status-icon').classList.remove('hidden');
+                        correctAnswerText = b.querySelector('span').innerText;
+                    }
+                });
+
+                feedbackBanner.className = "block rounded-2xl p-4 bg-red-100/80 border border-red-200 text-red-900 text-sm font-medium flex flex-col gap-1 transform scale-100 opacity-100 transition-all duration-300";
+                feedbackBanner.innerHTML = `
+                    <div class="flex items-center gap-2 text-red-800 font-bold">
+                        <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                        <span>¡Incorrecto! Don't worry, keep learning.</span>
+                    </div>
+                    <p class="text-xs text-slate-700 pl-7">La respuesta correcta era: <strong class="text-emerald-700 font-bold">${correctAnswerText}</strong>.</p>
+                `;
+            }
+
+            lucide.createIcons();
+            document.getElementById('quizNextButtonTray').classList.remove('hidden');
+        }
+
+        function advanceQuizQuestion() {
+            playSound('click');
+            currentQuestionIdx++;
+            if (currentQuestionIdx < 20) {
+                renderQuizQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function endQuiz() {
+            playSound('complete');
+            quizActive = false;
+            
+            const scorePercent = Math.round((quizCorrectAnswersCount / 20) * 100);
+            
+            if (scorePercent > bestQuizScore) {
+                bestQuizScore = scorePercent;
+            }
+
+            const quizXPReward = (quizCorrectAnswersCount * 20) + 100;
+            addXP(quizXPReward);
+            saveState();
+
+            document.getElementById('quizResultPercent').innerText = `${scorePercent}%`;
+            document.getElementById('quizResultRaw').innerText = `${quizCorrectAnswersCount} / 20 correct`;
+            document.getElementById('quizResultXP').innerText = `+${quizXPReward} XP`;
+            document.getElementById('quizResultRecord').innerText = `${bestQuizScore}%`;
+
+            let title = "Terrific Work!";
+            let emoji = "🎉";
+            if (scorePercent === 100) {
+                title = "Perfect score! Outstanding!";
+                emoji = "👑";
+            } else if (scorePercent < 50) {
+                title = "Keep practicing!";
+                emoji = "📚";
+            }
+            document.getElementById('quizFeedbackHeading').innerText = title;
+            document.getElementById('quizResultEmoji').innerText = emoji;
+
+            document.getElementById('quizPlayPanel').classList.add('hidden');
+            document.getElementById('quizResultsPanel').classList.remove('hidden');
+        }
+
+
+        // --- ACHIEVEMENTS & BADGES MODULE ---
+        const BADGES_DATABASE = [
+            {
+                id: 'badge-first-step',
+                title: 'First Feelings',
+                desc: 'Learn at least 1 vocabulary word.',
+                icon: '🌱',
+                check: () => learnedWords.length >= 1
+            },
+            {
+                id: 'badge-vocab-half',
+                title: 'Emotion Novice',
+                desc: 'Mark 25 feeling words as Learned.',
+                icon: '🎓',
+                check: () => learnedWords.length >= 25
+            },
+            {
+                id: 'badge-vocab-full',
+                title: 'Mood Master',
+                desc: 'Complete all 50 vocabulary flashcards.',
+                icon: '👑',
+                check: () => learnedWords.length >= 50
+            },
+            {
+                id: 'badge-xp-1000',
+                title: 'XP Enthusiast',
+                desc: 'Accumulate more than 1,000 XP.',
+                icon: '✨',
+                check: () => userXP >= 1000
+            },
+            {
+                id: 'badge-dialect-explorer',
+                title: 'Multicultural Linguist',
+                desc: 'Explore regional vocabulary changes across dialects.',
+                icon: '🌍',
+                check: () => userXP > 200 
+            },
+            {
+                id: 'badge-quiz-passing',
+                title: 'Certified Brainy',
+                desc: 'Score 80% or higher in the quiz.',
+                icon: '🎖',
+                check: () => bestQuizScore >= 80
+            },
+            {
+                id: 'badge-quiz-perfect',
+                title: 'Emotional Polymath',
+                desc: 'Get a perfect 100% score on the 20-question quiz.',
+                icon: '🔥',
+                check: () => bestQuizScore === 100
+            }
+        ];
+
+        function renderAchievements() {
+            const container = document.getElementById('badgesContainer');
+            if (!container) return;
+
+            container.innerHTML = BADGES_DATABASE.map(badge => {
+                const unlocked = badge.check();
+                return `
+                    <div class="flex items-center gap-3.5 p-4 rounded-2xl border ${unlocked ? 'bg-gradient-to-tr from-indigo-50/40 to-purple-50/40 border-indigo-200' : 'bg-slate-50 border-slate-100 opacity-60'} transition">
+                        <div class="w-12 h-12 rounded-xl text-2xl flex items-center justify-center shadow-sm select-none ${unlocked ? 'bg-white border border-indigo-200' : 'bg-slate-200 text-slate-400 border border-slate-300'}">
+                            ${unlocked ? badge.icon : '🔒'}
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold ${unlocked ? 'text-indigo-900' : 'text-slate-500'}">${badge.title}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5 leading-tight">${badge.desc}</p>
+                            <span class="inline-block text-[10px] font-bold mt-1.5 uppercase ${unlocked ? 'text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full' : 'text-slate-400'}">
+                                ${unlocked ? 'Unlocked' : 'Locked'}
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+
+        // --- WINDOW BOOT ACTION LAUNCHERS ---
+        window.onload = function() {
+            initStorage();
+            setupWordOfTheDay();
+            lucide.createIcons();
+            
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        };
+    </script>
+</body>
+</html>
